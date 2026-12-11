@@ -298,7 +298,7 @@ footer .logo{padding:0;display:inline-flex}footer .logo img{mix-blend-mode:multi
   <div class="copy">
     <span class="mono num rv">Step two</span>
     <h2 class="rv d1">Motor forward. <em>Crank, rod, slider, pad.</em></h2>
-    <p class="s rv d2">The motor drives the crank gear, its clutch grabs, and the arm and rod push the slider down two guide rods. Stroke sets depth (AHA target 5–6 cm). Rate is 110 per minute.</p>
+    <p class="s rv d2">The motor drives the crank gear, its clutch grabs, and the crank and rod push the slider down two guide rods. Stroke sets depth (AHA target 5–6 cm). Rate is 110 per minute.</p>
   </div>
 </section>
 
@@ -307,7 +307,7 @@ footer .logo{padding:0;display:inline-flex}footer .logo img{mix-blend-mode:multi
   <div class="copy">
     <span class="mono num rv">Close up</span>
     <h2 class="rv d1">Rotation in. <em>A straight push out.</em></h2>
-    <p class="s rv d2">The crank pin circles the shaft and its vertical travel is the stroke. The load runs up through pillars, load cell, slider, rod and crank pin into two aluminium plates, never through printed plastic.</p>
+    <p class="s rv d2">The crank pin circles the crank axis and its vertical travel is the stroke. The load runs up through pillars, load cell, slider, rod and crank pin into two aluminium plates, never through printed plastic.</p>
   </div>
 </section>
 
@@ -506,7 +506,7 @@ const INFO = {
   motor:['Drive motor (DC gearmotor)','mech','The one motor: backward to tighten, forward to compress.','Pinion · pulley · 2 terminals → motor driver','y','⌀ 3.7 × 9'],
   pinion:['Motor pinion','mech','Small gear on the motor shaft that drives the crank gear.','Crank gear','y','⌀ 1.8'],
   crank:['Crank gear + one-way clutch','mech','Takes the motor’s rotation onto the crank shaft; the clutch only grabs when the motor runs forward.','Pinion · crank shaft','y','⌀ stroke + 1.6'],
-  arm:['Crank arm + pin','mech','Turns rotation into up-and-down motion: the pin circles the shaft, and its vertical travel is the stroke. The heavy lobe opposite the pin is a counterweight.','Crank shaft · connecting rod','y','pin radius = stroke ÷ 2'],
+  arm:['Crank arm + pin','mech','Turns rotation into up-and-down motion: the pin circles the crank axis, and its vertical travel is the stroke. The heavy lobe opposite the pin is a counterweight.','Crank shaft · connecting rod','y','pin radius = stroke ÷ 2'],
   rod:['Connecting rod','mech','Links the crank pin to the slider; its length sets how far the slider sits below the crank.','Crank pin · slider wrist pin','y','set by slider'],
   slider:['Slider on guide rods','force','Rides straight up and down on two steel rods with linear bushings.','Connecting rod · load cell','y','6.2 × 1 × 1.2'],
   loadcell:['Load cell','force','Measures compression force for the force-monitoring cut-off.','Slider · pillar plate · 4 wires → HX711','s','8 × 1.3 × 1.3'],
