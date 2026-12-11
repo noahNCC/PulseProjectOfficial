@@ -298,7 +298,7 @@ footer .logo{padding:0;display:inline-flex}footer .logo img{mix-blend-mode:multi
   <div class="copy">
     <span class="mono num rv">Step two</span>
     <h2 class="rv d1">Motor forward. <em>Crank, rod, slider, pad.</em></h2>
-    <p class="s rv d2">The motor drives the crank gear, its clutch grabs, and the crank and rod push the slider down two guide rods. Stroke sets depth (AHA target 5–6 cm). Rate is 110 per minute.</p>
+    <p class="s rv d2">The motor drives the crank gear, its clutch grabs, and the arm and rod push the slider down two guide rods. Stroke sets depth (AHA target 5–6 cm). Rate is 110 per minute.</p>
   </div>
 </section>
 
@@ -307,7 +307,7 @@ footer .logo{padding:0;display:inline-flex}footer .logo img{mix-blend-mode:multi
   <div class="copy">
     <span class="mono num rv">Close up</span>
     <h2 class="rv d1">Rotation in. <em>A straight push out.</em></h2>
-    <p class="s rv d2">The crank pin circles the crank axis and its vertical travel is the stroke. The load runs up through pillars, load cell, slider, rod and crank pin into two aluminium plates, never through printed plastic.</p>
+    <p class="s rv d2">The crank pin circles the shaft and its vertical travel is the stroke. The load runs up through pillars, load cell, slider, rod and crank pin into two aluminium plates, never through printed plastic.</p>
   </div>
 </section>
 
@@ -506,7 +506,7 @@ const INFO = {
   motor:['Drive motor (DC gearmotor)','mech','The one motor: backward to tighten, forward to compress.','Pinion · pulley · 2 terminals → motor driver','y','⌀ 3.7 × 9'],
   pinion:['Motor pinion','mech','Small gear on the motor shaft that drives the crank gear.','Crank gear','y','⌀ 1.8'],
   crank:['Crank gear + one-way clutch','mech','Takes the motor’s rotation onto the crank shaft; the clutch only grabs when the motor runs forward.','Pinion · crank shaft','y','⌀ stroke + 1.6'],
-  arm:['Crank arm + pin','mech','Turns rotation into up-and-down motion: the pin circles the crank axis, and its vertical travel is the stroke. The heavy lobe opposite the pin is a counterweight.','Crank shaft · connecting rod','y','pin radius = stroke ÷ 2'],
+  arm:['Crank arm + pin','mech','Turns rotation into up-and-down motion: the pin circles the shaft, and its vertical travel is the stroke. The heavy lobe opposite the pin is a counterweight.','Crank shaft · connecting rod','y','pin radius = stroke ÷ 2'],
   rod:['Connecting rod','mech','Links the crank pin to the slider; its length sets how far the slider sits below the crank.','Crank pin · slider wrist pin','y','set by slider'],
   slider:['Slider on guide rods','force','Rides straight up and down on two steel rods with linear bushings.','Connecting rod · load cell','y','6.2 × 1 × 1.2'],
   loadcell:['Load cell','force','Measures compression force for the force-monitoring cut-off.','Slider · pillar plate · 4 wires → HX711','s','8 × 1.3 × 1.3'],
@@ -706,7 +706,12 @@ function build(){
   mk('BUY_crank_gear','crank',cgG,[0,yc,0]); mk('BUY_crank_one_way_clutch','crank',cgG,[0,yc,0]);
   ['BUY_crank_shaft_front','BUY_crank_shaft_back','CUT_crank_web_front','CUT_crank_web_back','BUY_crank_pin'].forEach(n=>mk(n,'arm',cgG,[0,yc,0]));
   const rodG=new THREE.Group(); rodG.position.set(0,yc+r,0); Gp.mid.add(rodG); A.rod=rodG; mk('CUT_connecting_rod','rod',rodG,[0,yc+r,0]);
-  const bl=beltLoop([xm,ym],0.78,[0,ys],1.43,zPul); tag(bl,'tbelt'); Gp.mid.add(bl);
+  const mmG=new THREE.Group(); mmG.scale.setScalar(0.1); Gp.mid.add(mmG);
+  function ribbon(pts,z,width,thick,color,k,closed,grp){ const g=new THREE.Group(); const mat=new THREE.MeshStandardMaterial({color,roughness:.85,metalness:0,side:THREE.DoubleSide}); const n=closed?pts.length:pts.length-1;
+    for(let i=0;i<n;i++){ const a=pts[i],b=pts[(i+1)%pts.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy); if(len<1e-6)continue; const me=new THREE.Mesh(new THREE.BoxGeometry(len+0.35,thick,width),mat); me.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,z); me.rotation.z=Math.atan2(dy,dx); me.castShadow=me.receiveShadow=true; g.add(me);} tag(g,k); grp.add(g); }
+  const arc=(cx,cy,r,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}return o;};
+  { const c1=[MT.xm/1,MT.ym/1],r1=7.7,c2=[0,MT.ys],r2=14.2; const th=Math.atan2(c2[1]-c1[1],c2[0]-c1[0]),d=Math.hypot(c2[0]-c1[0],c2[1]-c1[1]),al=Math.acos((r1-r2)/d);
+    const pts=arc(c1[0],c1[1],r1,th+al,th-al+2*Math.PI,24).concat(arc(c2[0],c2[1],r2,th-al,th+al,32)); ribbon(pts,MT.zPul,6,1.4,0x1c1f26,'tbelt',true,mmG); }
   // spool group + ratchet + pawl + lever + rollers
   const spG=new THREE.Group(); spG.position.set(0,ys,0); Gp.top.add(spG); A.spool=spG;
   ['BUY_spool_shaft_8mm','PRINT_spool_with_flanges','BUY_webbing_wound_placeholder'].forEach(n=>mk(n,'spool',spG,[0,ys,0]));
@@ -714,9 +719,10 @@ function build(){
   const pvx=m('pvx'), pvy=m('pvy'); const paG=new THREE.Group(); paG.position.set(pvx,pvy,0); Gp.top.add(paG); A.pawl=paG; A.pawlBase=0; mk('CUT_pawl','ratchet',paG,[pvx,pvy,0]);
   mk('BUY_pawl_pivot_shoulder_bolt','ratchet',Gp.top); mk('CUT_release_lever','release',Gp.top,[0,0,0],true);
   ['BUY_strap_roller_L','BUY_strap_roller_R'].forEach(n=>mk(n,'spool',Gp.top));
-  { const web=M.web; const rl=m('xRollL'), rr=m('xRollR'), tw=3.8;
-    [[rl,-1],[rr,1]].forEach(([x,s])=>{ const len=Math.abs(x)-0.1; const run=mesh(boxG(len,0.12,tw),web(),s*len/2,yRoll+0.42,zs); run.rotation.z=s*-0.03; Gp.top.add(tag(run,'spool'));
-      const out=mesh(boxG(6,0.12,tw),web(),x+s*(0.3+0.6+2.6),yRoll-1.1,zs); out.rotation.z=s*-0.55; Gp.top.add(tag(out,'spool')); }); }
+  { const R=14.1, cy=MT.ys, yR=MT.yRoll, rr=4.75, z=MT.zs, W=38;
+    [[MT.xRollL,-1],[MT.xRollR,1]].forEach(([xr,sg])=>{ const top=[xr,yR+rr]; const dx=0-top[0],dy=cy-top[1],d=Math.hypot(dx,dy),base=Math.atan2(dy,dx),b=Math.asin(R/d); const ang=base+sg*b,tl=Math.sqrt(d*d-R*R); const tp=[top[0]+tl*Math.cos(ang),top[1]+tl*Math.sin(ang)];
+      const wall=sg>0?MT.xR:MT.xL,out=wall+sg*26,rb=22; const pts=[tp,top,[out,top[1]]].concat(arc(out,top[1]-rb,rb,Math.PI/2,sg>0?0:Math.PI,10).slice(1),[[out+sg*rb,-45]]);
+      ribbon(pts,z,W,1.5,0x1a2033,'spool',false,mmG); }); }
   // force path
   mkAll(by(/^BUY_guide_rod_/),'slider',Gp.force); mkAll(by(/^PRINT_rod_clamp_/),'rodclamp',Gp.force,[0,0,0],true);
   const mover=new THREE.Group(); Gp.force.add(mover); A.mover=mover;
